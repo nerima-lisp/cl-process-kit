@@ -6,7 +6,7 @@ Describe the change in terms of user-visible behavior or contract impact.
 
 List the narrowest commands that demonstrate the change (`nix flake check` is
 the authoritative gate -- see
-[Development](https://github.com/nerima-lisp/cl-process-kit/blob/main/docs/src/development.md)).
+[Development](https://github.com/nerima-lisp/cl-process-kit/blob/main/docs/src/development.org)).
 
 ## Public Surface Impact
 

@@ -1,0 +1,52 @@
+#+TITLE: cl-process-kit
+=cl-process-kit= is an SBCL-only process execution toolkit for Common Lisp, built on the [[https://github.com/orgs/nerima-lisp/repositories][nerima-lisp]] [[https://github.com/nerima-lisp/cl-boundary-kit][cl-boundary-kit]] (clock/ sleeper boundaries) and [[https://github.com/nerima-lisp/cl-log-kit][cl-log-kit]] (structured logging). It gives Common Lisp the same small, timeout-aware surface for launching external commands that Python's =subprocess.run()= and Node.js's =child_process.spawn()= give their own ecosystems.
+
+#+begin_tip New to cl-process-kit?
+Add it to your source registry, then run your first timeout-guarded command in a few lines:
+
+#+begin_src sh
+nix flake check github:nerima-lisp/cl-process-kit   # run the test suite
+#+end_src
+
+Continue with [[file:installation.org][Installation]] → [[file:quick-start.org][Quick Start]] → [[file:guide/command-specs.org][Command Specifications]].
+
+#+end_tip
+* Explore the docs
+- *Getting Started*: Nix flake and ASDF/local-checkout install paths, plus a first timeout-guarded =run= call. [[file:installation.org][Installation]] · [[file:quick-start.org][Quick Start]]
+- *Running Commands*: =command-spec= construction, the synchronous =run= / =run-command= / =run-shell= family, and the checked variants that signal on failure. [[file:guide/command-specs.org][Command Specifications]] · [[file:guide/execution.org][Synchronous Execution]]
+- *Async, Cancellation & Pipelines*: Low-level =spawn= / =communicate=, the event-driven =process-task= API, cooperative cancellation tokens, and multi-stage =run-pipeline=. [[file:guide/async.org][Asynchronous Execution]] · [[file:guide/cancellation.org][Cancellation]] · [[file:guide/pipelines.org][Pipelines]]
+- *Native Backends & Observability*: The native process-launch trampoline for low-level process setup, the optional native PTY backend for interactive/job-control programs, and structured =cl-log-kit= observability hooks. [[file:guide/native-spawn.org][Native Spawn Trampoline]] · [[file:guide/pty.org][PTY Backend]] · [[file:guide/logging.org][Structured Logging]]
+
+* Design intent
+Most Common Lisp code that shells out reaches straight for =sb-ext:run-program= and then hand-rolls timeout polling, SIGTERM/SIGKILL escalation, and output capture every time. =cl-process-kit= extracts that pattern once, the way modern languages ship it in their standard library:
+
+- =run= mirrors Python's ~subprocess.run(..., timeout=...)~: synchronous, captures stdout/stderr as strings or octet vectors, and can raise (or report) a timeout after escalating from SIGTERM to SIGKILL.
+- =spawn= mirrors Node's =child_process.spawn()=: fire-and-forget, returns a handle immediately, and leaves streaming/job-control to the caller.
+- Both put the child process in its own process group, so a timeout kills not just the immediate child but anything it has forked (a shell running a pipeline, for example) — no orphaned processes left behind after a deadline.
+- The polling loop of =run= takes =clock= and =sleeper= — =cl-boundary-kit= clock and sleeper boundary objects — as explicit arguments, so tests can replace real time with =cl-boundary-kit:make-fake-clock= / =make-test-sleeper= and exercise the timeout/escalation branches without waiting on the wall clock.
+- Process lifecycle events (launch, timeout/cancellation escalation, pipeline stage failure) are optionally observable as =cl-log-kit= structured log records by binding =*process-logger*=; the default =nil= logger keeps the library silent, exactly as before.
+
+It exists to consolidate the "timeout-guarded process launch" logic that had been reimplemented ad hoc across several sister projects (=nshell=, =cl-tmux=, =private-trade-fx=, ...) into one reusable, tested library.
+
+* Capability map
+- =command-spec= construction with validated stdio/environment/directory policies — see [[file:guide/command-specs.org][Command Specifications]].
+- Synchronous =run=, =run/checked=, =run-shell=, =run-command=, =run-command/checked= — see [[file:guide/execution.org][Synchronous Execution]].
+- Low-level =spawn= / =spawn-command=, blocking =communicate=, and the event-driven =communicate-async= / =process-task= / =await-process= API — see [[file:guide/async.org][Asynchronous Execution]].
+- Cooperative cancellation tokens that terminate a command's whole process group — see [[file:guide/cancellation.org][Cancellation]].
+- Multi-stage =run-pipeline= / =run-pipeline/checked= with per-stage results — see [[file:guide/pipelines.org][Pipelines]].
+- A native C process-launch trampoline (=spawn-native=) for session/ process-group/credential/resource-limit setup with typed launch-failure reporting — see [[file:guide/native-spawn.org][Native Spawn Trampoline]].
+- An optional native controlling-terminal PTY backend (=cl-process-kit/pty=) — see [[file:guide/pty.org][PTY Backend]].
+- Optional =cl-log-kit= structured observability via =*process-logger*= — see [[file:guide/logging.org][Structured Logging]].
+- A full =process-error= condition hierarchy and =process-result= / =pipeline-result= accessors — see [[file:reference/results-and-conditions.org][Results and Conditions]].
+
+* Nix workflow
+The [[https://github.com/nerima-lisp/cl-process-kit/blob/main/flake.nix][flake.nix]] at the repository root packages =cl-process-kit= as a Nix flake:
+
+- =nix develop= — a devShell with SBCL and a C compiler on =CL_SOURCE_REGISTRY=, pinned to the tested =cl-weave=, =cl-boundary-kit=, =cl-log-kit=, =cl-date-kit=, =cl-concurrent-kit=, =cl-host-kit=, =cl-tty-kit=, and =cl-codec-kit= versions.
+- =nix build= — the =cl-process-kit= ASDF-system package (=packages.default=) and the optional native =cl-process-kit-pty= shared library (=packages.cl-process-kit-pty=).
+- =nix flake check= — the full checkout test suite (=checks.checkout-tests=) and the PTY integration suite (=checks.pty-tests=) as reproducible derivations.
+- =nix run .= / =nix run .#test= — runs =run-tests.lisp= against the pinned dependency set.
+- =nix build .#docs= — builds this documentation site with orgsite, so broken links fail the build.
+
+* License
+MIT. See [[https://github.com/nerima-lisp/cl-process-kit/blob/main/LICENSE][LICENSE]].

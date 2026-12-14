@@ -1,0 +1,25 @@
+#+TITLE: cl-process-kit
+#+DESCRIPTION: An SBCL-only, timeout-aware process execution toolkit for Common Lisp, modeled on Python's subprocess.run() and Node.js's child_process.spawn().
+#+SITE_URL: https://nerima-lisp.github.io/cl-process-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-process-kit
+
+- [[file:src/index.org][Home]]
+- Getting Started
+  - [[file:src/installation.org][Installation]]
+  - [[file:src/quick-start.org][Quick Start]]
+- Guide
+  - [[file:src/guide/command-specs.org][Command Specifications]]
+  - [[file:src/guide/execution.org][Synchronous Execution]]
+  - [[file:src/guide/async.org][Asynchronous Execution]]
+  - [[file:src/guide/cancellation.org][Cancellation]]
+  - [[file:src/guide/pipelines.org][Pipelines]]
+  - [[file:src/guide/fd-readiness.org][File-Descriptor Readiness]]
+  - [[file:src/guide/native-spawn.org][Native Spawn Trampoline]]
+  - [[file:src/guide/pty.org][PTY Backend]]
+  - [[file:src/guide/logging.org][Structured Logging]]
+- Reference
+  - [[file:src/reference/results-and-conditions.org][Results and Conditions]]
+  - [[file:src/reference/compatibility.org][Compatibility]]
+  - [[file:src/reference/security-considerations.org][Security Considerations]]
+- Project
+  - [[file:src/development.org][Development]]

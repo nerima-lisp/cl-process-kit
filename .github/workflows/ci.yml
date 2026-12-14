@@ -42,7 +42,7 @@ jobs:
 
       # Runs the SBCL test suite (checks.default), the PTY integration suite
       # (checks.pty-tests), the treefmt formatting gate (checks.formatting),
-      # and the mkdocs --strict build (checks.docs).
+      # and the orgsite build (checks.docs).
       #
       # No `--all-systems`: the flake declares aarch64-darwin alongside
       # x86_64-linux, but this runner only ever verifies the latter.

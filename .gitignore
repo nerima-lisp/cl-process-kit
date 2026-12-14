@@ -40,10 +40,6 @@ coverage.dat
 
 # --- Repository-specific entries below this line ---
 
-# `mkdocs build` writes here: docs/mkdocs.yml sets `site_dir: ../site`, which
-# resolves to the repository root rather than under docs/.
-/site/
-
 # paredit-cli writes its backups next to the sources it rewrites, so they turn
 # up under src/ and t/ as well as at the root the template already covers.
 .paredit.cleanup/

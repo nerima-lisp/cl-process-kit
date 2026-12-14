@@ -33,5 +33,5 @@ or a local `sbcl --script run-tests.lisp`.
 
 If this involves argument/shell injection, process-group isolation, or
 credential handling in `spawn-native`, see
-[Security Considerations](https://github.com/nerima-lisp/cl-process-kit/blob/main/docs/src/reference/security-considerations.md)
+[Security Considerations](https://github.com/nerima-lisp/cl-process-kit/blob/main/docs/src/reference/security-considerations.org)
 and consider a private report instead: https://github.com/nerima-lisp/cl-process-kit/security/advisories/new

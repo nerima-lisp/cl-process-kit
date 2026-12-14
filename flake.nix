@@ -19,8 +19,8 @@
     # standard mandates it so an input cannot drag in a second nixpkgs, but a
     # `flake = false` input has no inputs of its own to redirect. Writing the
     # line here would resolve to nothing and only suggest to a reader that
-    # something is being overridden. treefmt-nix and cl-nix-forge below are
-    # the two real flake inputs, and they do carry it.
+    # something is being overridden. treefmt-nix, cl-nix-forge and orgsite
+    # below are the three real flake inputs, and they do carry it.
     #
     # Every sibling is pinned to a release tag, never a bare
     # `github:nerima-lisp/<name>`: a bare reference follows that repo's
@@ -89,10 +89,16 @@
     # `mkScriptCheck` primitives instead of nixpkgs' own `sbcl.buildASDFSystem`
     # plus hand-rolled `pkgs.runCommand` test derivations. The custom checks
     # with no ASDF involvement at all (`noForbiddenMarkers`, `maxFileLength`,
-    # `formatting`, `docs`) stay exactly as they were -- cl-nix-forge has
-    # nothing to offer a plain grep/wc/treefmt/mkdocs derivation.
+    # `formatting`) stay exactly as they were -- cl-nix-forge has nothing to
+    # offer a plain grep/wc/treefmt derivation.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -111,6 +117,7 @@
       cl-codec-kit,
       treefmt-nix,
       cl-nix-forge,
+      orgsite,
       ...
     }:
     let
@@ -119,7 +126,7 @@
       # -- comes from this one list, so leaving aarch64-darwin out takes `nix
       # build` and `nix develop` off the development machine as well. That trade
       # was made on 2026-08-01 and reverted on 2026-08-02; aarch64-darwin carries
-      # no CI gate, which PACKAGE_STANDARD.md's "systems" section accepts
+      # no CI gate, which PACKAGE_STANDARD.org's "systems" section accepts
       # explicitly. aarch64-linux and x86_64-darwin are nobody's verification and
       # are not declared.
       systems = [
@@ -185,35 +192,6 @@
           programs.nixfmt.enable = true;
         }
       );
-
-      mkDocs =
-        pkgs:
-        pkgs.stdenvNoCC.mkDerivation {
-          pname = "cl-process-kit-docs";
-          inherit version;
-          src = pkgs.lib.fileset.toSource {
-            root = ./.;
-            fileset = pkgs.lib.fileset.unions [
-              ./docs/mkdocs.yml
-              ./docs/src
-            ];
-          };
-          nativeBuildInputs = [ pkgs.python3Packages.mkdocs-material ];
-          # Build fully offline: Material for MkDocs bundles all of its assets,
-          # so no network access is required inside the Nix sandbox. --strict
-          # promotes broken links and unlisted pages to build failures.
-          buildPhase = ''
-            runHook preBuild
-            mkdocs build --strict --config-file docs/mkdocs.yml --site-dir "$out"
-            runHook postBuild
-          '';
-          dontInstall = true;
-          meta = {
-            description = "Rendered MkDocs (Material) documentation for cl-process-kit";
-            homepage = "https://github.com/nerima-lisp/cl-process-kit";
-            license = pkgs.lib.licenses.mit;
-          };
-        };
 
       # Shared C compiler flags for both native artifacts, named once so the
       # checkout-tests check (which compiles spawn.c a second time, into a
@@ -436,11 +414,22 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           lisp = lispPackagesFor system;
+          clForSystem = cl-nix-forge.lib.${system};
         in
         {
           cl-process-kit = lisp.clProcessKit;
           cl-process-kit-pty = lisp.clProcessKitPty;
-          docs = mkDocs pkgs;
+          docs = clForSystem.mkOrgsiteDocs {
+            root = ./docs;
+            orgsite = orgsite.packages.${system}.default;
+            pname = "cl-process-kit-docs";
+            inherit version;
+            meta = {
+              description = "Documentation for cl-process-kit";
+              homepage = "https://github.com/nerima-lisp/cl-process-kit";
+              license = pkgs.lib.licenses.mit;
+            };
+          };
           default = lisp.clProcessKit;
         }
       );
@@ -463,7 +452,7 @@
           # test cl-process-kit/test (coverage instrumentation toggling, the
           # +minimum-*-coverage+ ratchet, CL_SOURCE_REGISTRY bootstrap for a
           # bare `sbcl --script` invocation) that only this entry point
-          # performs, matching the org's own PACKAGE_STANDARD.md convention
+          # performs, matching the org's own PACKAGE_STANDARD.org convention
           # of a single canonical `run-tests.lisp` per repository.
           checkout-tests = clForSystem.mkScriptCheck {
             drv = lisp.clProcessKit;
@@ -485,7 +474,7 @@
           # ratchet in run-tests.lisp turns a coverage target into a gate
           # instead of a number checked once and left to drift.
           #
-          # The scan covers src, t, docs and README.md only. It used to also
+          # The scan covers src, t, docs and README.org only. It used to also
           # note that CHANGELOG.md was deliberately excluded, being a
           # historical record that legitimately describes fixing or preventing
           # exactly these things; that file no longer exists, and the release
@@ -496,8 +485,8 @@
               ''
                 cd ${self}
                 if grep -rniE 'TODO|FIXME|XXX|adapter|backward.?compat' \
-                    --include='*.lisp' --include='*.asd' --include='*.md' \
-                    src t docs README.md; then
+                    --include='*.lisp' --include='*.asd' --include='*.org' \
+                    src t docs README.org; then
                   echo "Forbidden marker found above -- this project keeps zero" >&2
                   echo "TODO/FIXME/XXX/adapter/backward-compat markers." >&2
                   exit 1
@@ -527,7 +516,7 @@
             touch "$out"
           '';
 
-          # 100 columns is the org's CODING_STANDARD.md line-length rule, and
+          # 100 columns is the org's CODING_STANDARD.org line-length rule, and
           # src/ has held to it since an earlier pass wrapped every line
           # there -- but that pass's own commit message says "src", and t/
           # was never actually swept: 100 lines across 12 files exceeded it
@@ -559,7 +548,7 @@
           # turning the formatter into an enforced CI gate rather than a habit.
           formatting = treefmtEval.${system}.config.build.check self;
 
-          # packages.docs runs `mkdocs build --strict`, so a broken link or a
+          # packages.docs runs `orgsite build`, so a broken link or a
           # page missing from the nav fails here. Without this check the site
           # is only ever built by docs.yml, which runs after a merge to main --
           # so a break would surface as a failed deploy rather than a failed

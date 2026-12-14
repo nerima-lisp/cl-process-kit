@@ -18,7 +18,7 @@ option is usually a better fit than a new entry point.
 
 Describe how the change should be tested: a behavioral `describe`/`it` case,
 an `it-property` value-space law, or a `run-mutations` case battery (see
-[Development](https://github.com/nerima-lisp/cl-process-kit/blob/main/docs/src/development.md)).
+[Development](https://github.com/nerima-lisp/cl-process-kit/blob/main/docs/src/development.org)).
 
 ## Public Surface Notes
 

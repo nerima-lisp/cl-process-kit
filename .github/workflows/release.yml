@@ -58,7 +58,7 @@ jobs:
       #
       # As of the 2026-08-01 revision the GitHub Release description is the only
       # canonical changelog in this org; there is no CHANGELOG.md to read from.
-      # See RELEASE_STANDARD.md. After this job goes green the maintainer fills
+      # See RELEASE_STANDARD.org. After this job goes green the maintainer fills
       # the body in and publishes:
       #
       #   gh release edit "$GITHUB_REF_NAME" --notes-file <file> --draft=false
@@ -69,7 +69,7 @@ jobs:
       # `gh release list`, so an unfinished release never reaches downstream.
       #
       # `generate_release_notes` is deliberately left off. Generated notes are a
-      # list of commit titles and PR numbers, and RELEASE_STANDARD.md requires
+      # list of commit titles and PR numbers, and RELEASE_STANDARD.org requires
       # the notes to be selected by "does a user of this package have to change
       # their own code" — a judgement no generator can make.
       #
