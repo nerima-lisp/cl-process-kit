@@ -27,7 +27,7 @@
     # default branch, so an upstream push to main would break this repo's CI
     # without warning.
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.3.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       flake = false;
     };
     cl-boundary-kit = {
@@ -49,11 +49,11 @@
     #
     # All three are `:depends-on ()` leaves, so none widens the graph further.
     cl-date-kit = {
-      url = "github:nerima-lisp/cl-date-kit/v1.0.0";
+      url = "github:nerima-lisp/cl-date-kit/v1.2.0";
       flake = false;
     };
     cl-concurrent-kit = {
-      url = "github:nerima-lisp/cl-concurrent-kit/v0.6.1";
+      url = "github:nerima-lisp/cl-concurrent-kit/v0.8.0";
       flake = false;
     };
     cl-host-kit = {
@@ -67,7 +67,7 @@
       # depends on, never :CL-TTY-KIT itself. This flake only ever builds the
       # base :cl-tty-kit system (see the `cl-process-kit/pty` .asd system), so
       # cl-prolog-kit is not part of this dependency graph at all.
-      url = "github:nerima-lisp/cl-tty-kit/v1.5.0";
+      url = "github:nerima-lisp/cl-tty-kit/v1.10.0";
       flake = false;
     };
     # cl-process-kit.asd's REAL (non-test) dependency of both :cl-process-kit
